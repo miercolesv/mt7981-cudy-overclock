@@ -18,14 +18,31 @@ on a WR3000H v1 it worked at 1500 and 1600 MHz ([results.md](results.md)).
 
 ## Usage
 
+Download and unpack the release bundle directly on the router (`ssh root@192.168.1.1`):
+
 ```sh
-scp -O -r runtime root@192.168.1.1:/root/mt7981-oc
-cd /root/mt7981-oc && cp prebuilt/25.12.6/mt7981_oc_hold.ko .
+cd /root
+wget https://github.com/miercolesv/mt7981-cudy-overclock/releases/download/oc-25.12.6-thermal-and-fixes/mt7981-oc-runtime-25.12.6.tar.gz
+wget https://github.com/miercolesv/mt7981-cudy-overclock/releases/download/oc-25.12.6-thermal-and-fixes/SHA256SUMS
+grep mt7981-oc-runtime-25.12.6.tar.gz SHA256SUMS | sha256sum -c -
+tar -xzf mt7981-oc-runtime-25.12.6.tar.gz && cd mt7981-oc
 sh ./oc.sh check                  # platform checks only
 sh ./oc.sh 1500 120               # MHz, optional timer 30..1800 s
 sh ./oc.sh 1600                   # no timer: until 1300 / reboot / guard
 sh ./oc.sh status
 sh ./oc.sh 1300                   # return to stock, verify, unload
+```
+
+Or from a git clone:
+
+```sh
+# PC
+git clone -b enhancements/thermal-and-fixes https://github.com/miercolesv/mt7981-cudy-overclock.git
+scp -O -r mt7981-cudy-overclock/runtime root@192.168.1.1:/root/mt7981-oc
+
+# router
+cd /root/mt7981-oc && cp prebuilt/25.12.6/mt7981_oc_hold.ko .
+sha256sum -c prebuilt/25.12.6/SHA256SUMS
 ```
 
 * MHz: integer 1301–2000; above 1700 requires `--risk`.

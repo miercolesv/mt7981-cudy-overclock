@@ -40,19 +40,25 @@ scp -O root@192.168.1.1:/tmp/bl2-backup.bin .
 
 ## 2. Flash
 
-```sh
-# PC
-scp -O bl2/prebuilt/25.12.6/cudy-ddr3/mt7981-cudy-ddr3-preloader-1600.bin root@192.168.1.1:/tmp/
+Download directly on the router from the
+[branch release](https://github.com/miercolesv/mt7981-cudy-overclock/releases/tag/oc-25.12.6-thermal-and-fixes)
+(replace `cudy-ddr3` and `1600` with your variant and tested clock):
 
+```sh
 # router
 cd /tmp
-sha256sum mt7981-cudy-ddr3-preloader-1600.bin    # compare with SHA256SUMS
+wget https://github.com/miercolesv/mt7981-cudy-overclock/releases/download/oc-25.12.6-thermal-and-fixes/mt7981-cudy-ddr3-preloader-1600.bin
+wget -O SHA256SUMS https://github.com/miercolesv/mt7981-cudy-overclock/releases/download/oc-25.12.6-thermal-and-fixes/SHA256SUMS
+grep mt7981-cudy-ddr3-preloader-1600.bin SHA256SUMS | sha256sum -c -
 apk add kmod-mtd-rw                              # BL2 is read-only in the device tree
 insmod mtd-rw i_want_a_brick=1
 mtd write mt7981-cudy-ddr3-preloader-1600.bin BL2
 mtd verify mt7981-cudy-ddr3-preloader-1600.bin BL2
 reboot
 ```
+
+Or copy from a git clone on your PC (`scp -O bl2/prebuilt/25.12.6/cudy-ddr3/mt7981-cudy-ddr3-preloader-1600.bin root@192.168.1.1:/tmp/`)
+and compare `sha256sum` against `bl2/prebuilt/25.12.6/cudy-ddr3/SHA256SUMS`.
 
 `mtd-rw` has to be loaded again after every reboot. Installing it doesn't load it.
 
@@ -68,5 +74,6 @@ don't keep it, reflash.
 
 ## Going back / changing clock
 
-Flash `...-preloader-stock.bin` (or another clock) the same way. sysupgrade on the ubootmod
-layout only rewrites UBI and never touches BL2, so the overclock stays until you reflash it.
+Flash `mt7981-cudy-ddr3-preloader-stock.bin` (or `cudy-ddr4`), your `bl2-backup.bin`,
+or another clock from the release the same way. sysupgrade on the ubootmod layout
+only rewrites UBI and never touches BL2, so the overclock stays until you reflash it.

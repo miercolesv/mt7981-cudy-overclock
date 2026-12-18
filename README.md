@@ -39,15 +39,19 @@ refuses otherwise.
 
 ## Quick start
 
+Prebuilt files for OpenWrt 25.12.6 are on the
+[branch release (`oc-25.12.6-thermal-and-fixes`)](https://github.com/miercolesv/mt7981-cudy-overclock/releases/tag/oc-25.12.6-thermal-and-fixes).
+
 ### 1. Find a stable clock with the runtime module
 
-Only works while the **stock** preloader is installed.
+Only works while the **stock** preloader is installed. On the router (`ssh root@192.168.1.1`):
 
 ```sh
-scp -O -r runtime root@192.168.1.1:/root/mt7981-oc
-ssh root@192.168.1.1
-cd /root/mt7981-oc
-cp prebuilt/25.12.6/mt7981_oc_hold.ko . && sha256sum mt7981_oc_hold.ko   # compare with prebuilt/25.12.6/SHA256SUMS
+cd /root
+wget https://github.com/miercolesv/mt7981-cudy-overclock/releases/download/oc-25.12.6-thermal-and-fixes/mt7981-oc-runtime-25.12.6.tar.gz
+wget https://github.com/miercolesv/mt7981-cudy-overclock/releases/download/oc-25.12.6-thermal-and-fixes/SHA256SUMS
+grep mt7981-oc-runtime-25.12.6.tar.gz SHA256SUMS | sha256sum -c -
+tar -xzf mt7981-oc-runtime-25.12.6.tar.gz && cd mt7981-oc
 sh ./oc.sh check
 sh ./oc.sh 1500 120                 # 1500 MHz, auto-return after 120 s
 apk add coremark && coremark | grep Iterations/Sec
@@ -58,9 +62,20 @@ Then stress-test each step for an hour or more. Details: [docs/runtime-module.md
 
 ### 2. Make it permanent
 
+Replace `cudy-ddr3` and `1600` with your variant and the highest stable clock from step 1:
+
 ```sh
+# router: unload runtime OC first and back up current BL2
+sh /root/mt7981-oc/oc.sh 1300 2>/dev/null || true
 dd if=/dev/mtd0 of=/tmp/bl2-backup.bin                    # mtd0 = "BL2" (check /proc/mtd)
 head -c 230232 /tmp/bl2-backup.bin | sha256sum            # must match the official stock hash above
+# PC: scp -O root@192.168.1.1:/tmp/bl2-backup.bin .
+
+# router: download, verify, and flash the preloader
+cd /tmp
+wget https://github.com/miercolesv/mt7981-cudy-overclock/releases/download/oc-25.12.6-thermal-and-fixes/mt7981-cudy-ddr3-preloader-1600.bin
+wget -O SHA256SUMS https://github.com/miercolesv/mt7981-cudy-overclock/releases/download/oc-25.12.6-thermal-and-fixes/SHA256SUMS
+grep mt7981-cudy-ddr3-preloader-1600.bin SHA256SUMS | sha256sum -c -
 apk add kmod-mtd-rw && insmod mtd-rw i_want_a_brick=1
 mtd write mt7981-cudy-ddr3-preloader-1600.bin BL2
 mtd verify mt7981-cudy-ddr3-preloader-1600.bin BL2

@@ -25,7 +25,7 @@ export default defineConfig({
       { text: 'Runtime module', link: '/runtime-module' },
       { text: 'Flashing', link: '/bl2-flashing' },
       { text: 'Reference', link: '/reference/commands', activeMatch: '/reference/' },
-      { text: 'Releases', link: `${repo}/releases` },
+      { text: 'Releases', link: `${repo}/releases/tag/oc-25.12.6-thermal-and-fixes` },
     ],
     sidebar: [
       {
@@ -67,7 +67,7 @@ export default defineConfig({
       },
     ],
     socialLinks: [{ icon: 'github', link: repo }],
-    editLink: { pattern: `${repo}/edit/main/docs/:path`, text: 'Edit this page on GitHub' },
+    editLink: { pattern: `${repo}/edit/enhancements/thermal-and-fixes/docs/:path`, text: 'Edit this page on GitHub' },
     search: { provider: 'local' },
     outline: { level: [2, 3], label: 'On this page' },
     footer: {
