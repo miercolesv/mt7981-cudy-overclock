@@ -13,6 +13,9 @@ Applies to the devices in the README table, running the matching OpenWrt release
 * Unload the runtime module first (`sh ./oc.sh 1300`). Don't flash while it's active.
 * Once flashed there's **no thermal guard**. Check temperature occasionally:
   `cat /sys/class/thermal/thermal_zone0/temp` (millidegrees C).
+* Newer hardware revisions (such as late-2025+ WR3000H units, S/N `2543`+, with ESMT
+  `F50L1G41LC` NAND) require a preloader built from an OpenWrt release that supports their
+  flash chip.
 
 ## 1. Identify and back up your current preloader
 

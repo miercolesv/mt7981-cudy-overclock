@@ -12,7 +12,7 @@ The stock clock is 1.3 GHz; most units handle 1.4–1.7 GHz.
 | Writes to flash | No | Yes, the BL2 partition |
 | After a reboot | Back to stock | Stays overclocked |
 | Survives sysupgrade and factory reset | — | Yes |
-| Thermal guard | Yes, drops to stock at 74 °C | No |
+| Thermal guard | Yes, drops to stock at 90 °C | No |
 | Use it to | Find the highest stable clock for **your** unit | Keep that clock permanently |
 
 The module programs exactly the same register values as the preloader, so a
@@ -23,8 +23,8 @@ clock that's stable with the module behaves the same from boot.
 - Check that your router is listed under [Supported devices](/guide/supported-devices)
   and runs a `*-ubootmod` image of the matching OpenWrt release (prebuilt files:
   **25.12.6**).
-- Read [Known issues](/guide/known-issues): changing the clock affects the
-  system time, which matters for WireGuard and other encrypted services.
+- Read [Known issues](/guide/known-issues) (no thermal guard once BL2 is flashed,
+  and newer NAND flash revisions).
 - For the permanent step, have a **3.3 V USB-UART adapter** and know where your
   board's serial pads are. It's the only way back if a preloader doesn't boot
   ([Recovery](/recovery)).

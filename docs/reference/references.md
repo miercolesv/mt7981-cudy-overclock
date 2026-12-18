@@ -4,7 +4,7 @@
 
 - **Runtime module:** [Dystopian/openwrt-mt7981-overclock](https://github.com/Dystopian/openwrt-mt7981-overclock),
   a fork of [rison1337/wr3000s-openwrt-overclock](https://github.com/rison1337/wr3000s-openwrt-overclock)
-  (GPL-2.0-only). Included unmodified.
+  (GPL-2.0-only). Patched (85/90 °C thermal guard, init locking fix).
 - **PLL programming approach:** [WuSiYu's OpenWrt One BL2 overclock guide](https://wusiyu.me/openwrt-one-mt7981-bl2-overclocking-compile-guide/)
   and the [hanwckf/bl-mt798x](https://github.com/hanwckf/bl-mt798x) /
   [Yuzhii0718/bl-mt798x-dhcpd](https://github.com/Yuzhii0718/bl-mt798x-dhcpd)

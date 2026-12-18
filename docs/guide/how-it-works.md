@@ -38,12 +38,12 @@ while the router runs:
 1. Loads read-only and checks the clock registers: CPU mux `000e0201`, CCI
    divider `00000012`, ARMPLL_CON0 `00670111`, ARMPLL_CON1 `82000000`. Any
    mismatch → abort, no writes.
-2. Refuses if the CPU is at 70 °C or more, or less than 32 MiB of RAM is free.
+2. Refuses if the CPU is at 85 °C or more, or less than 32 MiB of RAM is free.
 3. With the other core halted, switches the CPU to its alternate clock,
    reprograms ARMPLL (POSDIV /1, PCW = MHz·2²⁵/40), waits for lock, verifies all
    readbacks and switches back. On failure it restores stock; if that fails, it
    reboots.
-4. Every second, checks the registers and the temperature. At 74 °C, on a read
+4. Every second, checks the registers and the temperature. At 90 °C, on a read
    error or a mismatch, it goes back to 1300 MHz.
 
 It writes only three registers:

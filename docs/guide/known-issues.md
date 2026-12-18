@@ -1,42 +1,19 @@
 # Known issues
 
-## System time and NTP after overclocking
+## System time, NTP, and WireGuard
 
-::: danger Affects WireGuard and other encrypted services
-Changing the CPU clock speed affects the system time and NTP. Services that rely
-on correct time, such as WireGuard and other modules that use encryption, can
-stop working as intended.
-:::
+On MT7981 (ARM64), Linux timekeeping uses the fixed 13 MHz ARM generic timer
+(`cntvct_el0`), not `ARMPLL`, so overclocking the CPU does not shift system time
+or break NTP on its own.
 
-The fix is to tell the kernel the new CPU frequency in the device tree, then
-build a sysupgrade image with the OpenWrt **Image Builder** for your release.
+If WireGuard or NTP fails after overclocking:
+- Check whether the clock is marginal/unstable under load and step down 100 MHz.
+- On routers with no battery-backed RTC, WireGuard handshakes wait until NTP syncs
+  after WAN comes up (unrelated to CPU clock).
 
-1. Download and unpack the Image Builder for your release and target, for
-   example `openwrt-imagebuilder-25.12.6-mediatek-filogic.Linux-x86_64.tar.zst`
-   from the OpenWrt release directory.
-2. Add this to the end of your device's ubootmod device tree, for example
-   `target/linux/mediatek/dts/mt7981b-cudy-tr3000-v1-ubootmod.dts`:
-
-   ```dts
-   &cpu0 {
-   	clock-frequency = <1700000000>; // change to the clock you flashed
-   };
-
-   &cpu1 {
-   	clock-frequency = <1700000000>;
-   };
-   ```
-3. Build the image for your device's profile:
-
-   ```sh
-   make image PROFILE=cudy_tr3000-v1-ubootmod
-   ```
-4. The new sysupgrade image is in `bin/targets/mediatek/filogic/` inside the
-   Image Builder folder. Install it with sysupgrade as usual.
-
-Replace the TR3000 file and profile with your device's (the names are listed in
-`target/linux/mediatek/image/filogic.mk`), and the frequency with the clock of
-the preloader you flashed, in Hz.
+Note: OpenWrt Image Builder only packages precompiled DTBs (it cannot recompile
+`.dts` files), and `mt7981b.dtsi` has no `&cpu0` label, so adding `clock-frequency`
+snippets inside Image Builder has no effect.
 
 ## v1 preloaders run at half speed
 
@@ -50,7 +27,7 @@ the sign of a wrong clock: reflash.
 
 ## No thermal guard once flashed
 
-The runtime module drops back to stock at 74 °C; a flashed preloader can't.
+The runtime module drops back to stock at 90 °C; a flashed preloader can't.
 Check the temperature now and then:
 
 ```sh
@@ -70,3 +47,10 @@ cat /sys/class/thermal/thermal_zone0/temp     # millidegrees C
 Pull the power: the router boots at stock, because the module is never started
 automatically. Use the previous clock step. **Never add the module to startup**:
 a freeze at boot would become a boot loop.
+
+## Newer NAND flash revisions (late-2025+)
+
+Newer Cudy WR3000H units (serial numbers `2543`+) may use the ESMT `F50L1G41LC`
+SPI-NAND chip. Only flash a preloader built from an OpenWrt release that already
+supports your flash chip—verified by matching your current `mtd0` stock hash before
+flashing.

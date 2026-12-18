@@ -9,26 +9,10 @@ Two methods, meant to be used in this order:
 
 1. **Runtime module** (`runtime/`): changes the clock while the router runs, nothing is
    written to flash, reboot = back to stock. Use it to find the highest clock your unit
-   handles, with a 74 °C guard that drops back to stock.
+   handles, with a 90 °C guard that drops back to stock.
 2. **Overclocked preloader** (`bl2/`): the official OpenWrt BL2 rebuilt with only the CPU
    PLL setting changed. Permanent: survives reboots, factory resets and sysupgrades.
 
-**EDIT: CHANGING THE CLOCK SPEED WILL MESS WITH TIME AND NTP, WHICH MAKES WIREGUARD AND OTHER MODULES REQUIRING ENCRYPTION STOP WORKING AS INTENDED.** <br> <br>
-I was able to fix it by downloading the image builder https://downloads.openwrt.org/releases/25.12.6/targets/mediatek/filogic/openwrt-imagebuilder-25.12.6-mediatek-filogic.Linux-x86_64.tar.zst then adding: 
-```dts
-&cpu0 {
-	clock-frequency = <1700000000>; // Change to your flashed OC accordingly
-};
-
-&cpu1 {
-	clock-frequency = <1700000000>;
-};
-```
-to the end of `target/linux/mediatek/dts/mt7981b-cudy-tr3000-v1-ubootmod.dts` <br> then running
-**``make image PROFILE=cudy_tr3000-v1-ubootmod``**. <br><br>
-The new sysupdate image will be built to <br>
-`openwrt-imagebuilder-25.12.6-mediatek-filogic.Linux-x86_64/bin/targets/mediatek/filogic/` <br>
- --- ------
 On a WR3000H v1: coremark 4355 → 5074 at 1.5 GHz (+16.5 %), 5430 at 1.6 GHz (+24.7 %).
 See [docs/results.md](docs/results.md).
 
@@ -117,7 +101,7 @@ bl2/
   prebuilt/25.12.6/        cudy-ddr3 / cudy-ddr4 preloaders (stock + OC) and SHA256SUMS
 runtime/
   oc.sh                    control script (check / status / 1300 / <MHz> [seconds] [--risk])
-  source/                  kernel module source (upstream, unmodified)
+  source/                  kernel module source (patched from upstream)
   build-module.sh          build the module against an SDK's kernel
   prebuilt/25.12.6/        mt7981_oc_hold.ko for kernel 6.12.112 (25.12.6)
 ci/                        release automation (detect new OpenWrt release, build, verify)
@@ -142,7 +126,7 @@ nothing is published. See [docs/automation.md](docs/automation.md).
 
 * Runtime module: [Dystopian/openwrt-mt7981-overclock](https://github.com/Dystopian/openwrt-mt7981-overclock),
   a fork of [rison1337/wr3000s-openwrt-overclock](https://github.com/rison1337/wr3000s-openwrt-overclock)
-  (GPL-2.0-only). Included unmodified.
+  (GPL-2.0-only). Patched (85/90 °C thermal guard, init locking fix).
 * PLL programming approach: [WuSiYu's OpenWrt One BL2 overclock guide](https://wusiyu.me/openwrt-one-mt7981-bl2-overclocking-compile-guide/)
   and the [hanwckf/bl-mt798x](https://github.com/hanwckf/bl-mt798x) /
   [Yuzhii0718/bl-mt798x-dhcpd](https://github.com/Yuzhii0718/bl-mt798x-dhcpd) projects

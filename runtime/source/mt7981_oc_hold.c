@@ -33,8 +33,8 @@
 #define OC_CON0 0x00670101U
 /* Explicit manual selection only. Never enable autoload.
  * A successful short benchmark is not a long-term safety proof. */
-#define TEMP_ENTER_MAX 70000
-#define TEMP_RETURN 74000
+#define TEMP_ENTER_MAX 85000
+#define TEMP_RETURN 90000
 
 static bool run_test, active, allow_unsafe;
 static bool monitor_without_timer = true;
@@ -299,10 +299,12 @@ static int __init probe_init(void)
  ctx.restore.wanted_con0=ctx.fallback.wanted_con0=STOCK_CON0;
  ctx.restore.wanted_pcw=ctx.fallback.wanted_pcw=STOCK_PCW;
  INIT_DELAYED_WORK(&expiry,expire_work);
+ mutex_lock(&control_lock);
  snapshot(&ctx);
- if(!stock(&ctx)) {unmap();return -EINVAL;}
+ if(!stock(&ctx)) {unmap(); mutex_unlock(&control_lock); return -EINVAL;}
  if(target_mhz==1300) {
   pr_info("mt7981-oc-hold: READ_ONLY_STOCK regs=%08x/%08x/%08x/%08x NO_WRITES\n",ctx.bus_after,ctx.aclken_after,ctx.con0_after,ctx.pcw_after);
+  mutex_unlock(&control_lock);
   return 0;
  }
  rc=transition("enter",true);
@@ -312,11 +314,12 @@ static int __init probe_init(void)
    pr_emerg("mt7981-oc-hold: ENTER_FAILED_NOT_STOCK_EMERGENCY_REBOOT\n");
    emergency_restart();
   }
-  unmap();return rc?rc:-EIO;
+  unmap(); mutex_unlock(&control_lock); return rc?rc:-EIO;
  }
  guard_reason="manual-overclock";
  deadline=jiffies+msecs_to_jiffies(hold_seconds*1000);
  if(hold_seconds || monitor_without_timer) schedule_delayed_work(&expiry,HZ);
+ mutex_unlock(&control_lock);
  pr_info("mt7981-oc-hold: target_mhz=%u expiry_s=%u thermal_limit_mc=%u NO_AUTOLOAD NO_FLASH\n",target_mhz,hold_seconds,TEMP_RETURN);
  return 0;
 }
@@ -339,4 +342,4 @@ static void __exit probe_exit(void)
 module_init(probe_init);
 module_exit(probe_exit);
 MODULE_LICENSE("GPL");
-MODULE_DESCRIPTION("Experimental manual MT7981 custom 1301..2000 MHz; above 1700 requires explicit risk; 74C guard; NEVER AUTOLOAD");
+MODULE_DESCRIPTION("Experimental manual MT7981 custom 1301..2000 MHz; above 1700 requires explicit risk; 90C guard; NEVER AUTOLOAD");

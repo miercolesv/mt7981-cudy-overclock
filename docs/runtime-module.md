@@ -4,17 +4,19 @@ Changes the CPU clock while the router is running. Nothing is written to flash. 
 `oc.sh 1300`, the timer or the guard puts it back to 1300 MHz.
 
 Source: Dystopian/openwrt-mt7981-overclock (fork of rison1337/wr3000s-openwrt-overclock),
-included unmodified in `runtime/source/`. Upstream notes the custom-frequency build hasn't
-been validated on hardware; on a WR3000H v1 it worked at 1500 and 1600 MHz
-([results.md](results.md)).
+with local patches in `runtime/source/` (85/90 °C thermal guard and `probe_init`
+locking fix). Upstream notes the custom-frequency build hasn't been validated on hardware;
+on a WR3000H v1 it worked at 1500 and 1600 MHz ([results.md](results.md)).
 
 ## Requirements
 
 * Stock preloader (1300 MHz). With an overclocked BL2 the registers aren't at stock values
   and the module refuses (no writes).
-* Module built for your exact kernel. The prebuilt one is for OpenWrt 25.12.6
-  (kernel 6.12.112, kernel hash `f0a7348f9cb959e1bf4d0447669b031e`).
-* `jsonfilter`, `apk` (default in 25.12).
+* Module built for your exact kernel. The prebuilt `runtime/prebuilt/25.12.6/mt7981_oc_hold.ko`
+  targets OpenWrt 25.12.6 (kernel 6.12.112, kernel hash `f0a7348f9cb959e1bf4d0447669b031e`)
+  and still carries the upstream 70/74 °C limits until rebuilt via `runtime/build-module.sh`
+  or CI.
+* `jsonfilter` (default in OpenWrt 24.10 and 25.12).
 
 ## Usage
 
@@ -36,12 +38,13 @@ sh ./oc.sh 1300                   # return to stock, verify, unload
 
 1. Loads read-only and checks: CPU mux `000e0201`, CCI divider `00000012`,
    ARMPLL_CON0 `00670111`, ARMPLL_CON1 `82000000`. Any mismatch → abort, no writes.
-2. Refuses if CPU temperature ≥ 70 °C or less than 32 MiB RAM free.
+2. Refuses if CPU temperature ≥ 85 °C or less than 32 MiB RAM free.
 3. In `stop_machine` on CPU0 (other core halted): switches the CPU to its alternate
    clock, reprograms ARMPLL (POSDIV /1, PCW = MHz·2²⁵/40), waits for lock, verifies all
    readbacks, switches back. On failure: restore stock; if that fails, emergency reboot.
-4. Every second: checks registers and temperature. ≥ 74 °C, read error or mismatch →
-   back to 1300.
+4. Every second: checks registers and temperature. ≥ 90 °C (still well below
+   `mt7981b.dtsi`'s 120 °C `hot` / 125 °C `crit` trips; 85 °C matches `active-med`),
+   read error or mismatch → back to 1300.
 
 Writes only BUS_PLL_DIVIDER `0x104007c0`, ARMPLL_CON0 `0x1001e200`, ARMPLL_CON1 `0x1001e204`.
 

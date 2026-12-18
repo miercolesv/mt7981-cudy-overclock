@@ -22,7 +22,7 @@ hero:
 features:
   - icon: 🧪
     title: Test without risk
-    details: The runtime module changes the clock while the router runs. Nothing is written to flash, a 74 °C guard drops back to stock, and a reboot undoes everything.
+    details: The runtime module changes the clock while the router runs. Nothing is written to flash, a 90 °C guard drops back to stock, and a reboot undoes everything.
     link: /runtime-module
   - icon: 📌
     title: Make it permanent

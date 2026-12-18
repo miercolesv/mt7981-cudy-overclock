@@ -29,7 +29,7 @@ owned() {
 }
 platform_check() {
  test "$(id -u)" = 0 || die 'Run as root over SSH.'
- for cmd in insmod rmmod jsonfilter sha256sum apk awk grep; do
+ for cmd in insmod rmmod jsonfilter sha256sum awk grep; do
   command -v "$cmd" >/dev/null || die "Missing required command: $cmd. Nothing installed."
  done
  test -f /tmp/sysinfo/board_name || die 'OpenWrt board identity is missing.'
@@ -117,7 +117,7 @@ set_frequency() {
  stock_probe
  if [ "$mhz" = 1300 ];then echo 'Verified stock 1300 MHz; module unloaded.';return;fi
  test "$(awk '/^MemAvailable:/{print $2}' /proc/meminfo)" -ge 32768 || die 'Less than 32 MiB available. Test refused.'
- echo "EXPERIMENTAL: requesting $mhz MHz; timer=$seconds s; temperature guard=74 C."
+ echo "EXPERIMENTAL: requesting $mhz MHz; timer=$seconds s; temperature guard=90 C."
  echo 'Firmware/bootloader/DT/voltage, VPN and autostart will not be changed.'
  new_load=1
  insmod "$KO" run_test=1 target_mhz="$mhz" hold_seconds="$seconds" allow_unsafe="$risk" || die 'OC module rejected the transition. Check dmesg.'

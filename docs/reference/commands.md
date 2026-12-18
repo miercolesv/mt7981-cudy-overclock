@@ -21,8 +21,7 @@ sh ./oc.sh check | status | 1300 | <MHz> [seconds] [--risk]
 - **MHz:** integer from 1301 to 2000; above 1700 requires `--risk`.
 - **Timer:** off by default; 30–1800 seconds; `0` means no timer.
 - The checks need: root, an aarch64 OpenWrt `mediatek/filogic` system with both
-  CPUs online, and `insmod`, `rmmod`, `jsonfilter`, `sha256sum`, `apk`, `awk`,
-  `grep`.
+  CPUs online, and `insmod`, `rmmod`, `jsonfilter`, `sha256sum`, `awk`, `grep`.
 
 ::: warning
 Experimental. A complete CPU freeze can't be repaired by software: power-cycle
