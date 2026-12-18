@@ -13,9 +13,7 @@ on a WR3000H v1 it worked at 1500 and 1600 MHz ([results.md](results.md)).
 * Stock preloader (1300 MHz). With an overclocked BL2 the registers aren't at stock values
   and the module refuses (no writes).
 * Module built for your exact kernel. The prebuilt `runtime/prebuilt/25.12.6/mt7981_oc_hold.ko`
-  targets OpenWrt 25.12.6 (kernel 6.12.112, kernel hash `f0a7348f9cb959e1bf4d0447669b031e`)
-  and still carries the upstream 70/74 °C limits until rebuilt via `runtime/build-module.sh`
-  or CI.
+  is built for OpenWrt 25.12.6 (kernel 6.12.112, kernel hash `f0a7348f9cb959e1bf4d0447669b031e`).
 * `jsonfilter` (default in OpenWrt 24.10 and 25.12).
 
 ## Usage
