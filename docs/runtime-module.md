@@ -37,7 +37,7 @@ Or from a git clone:
 
 ```sh
 # PC
-git clone -b enhancements/thermal-and-fixes https://github.com/miercolesv/mt7981-cudy-overclock.git
+git clone https://github.com/miercolesv/mt7981-cudy-overclock.git
 scp -O -r mt7981-cudy-overclock/runtime root@192.168.1.1:/root/mt7981-oc
 
 # router

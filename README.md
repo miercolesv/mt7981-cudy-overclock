@@ -13,8 +13,12 @@ Two methods, meant to be used in this order:
 2. **Overclocked preloader** (`bl2/`): the official OpenWrt BL2 rebuilt with only the CPU
    PLL setting changed. Permanent: survives reboots, factory resets and sysupgrades.
 
-On a WR3000H v1: coremark 4355 → 5074 at 1.5 GHz (+16.5 %), 5430 at 1.6 GHz (+24.7 %).
-See [docs/results.md](docs/results.md).
+On a WR3000H v1: coremark 4355 → 5074 at 1.5 GHz (+16.5 %), 5430 at 1.6 GHz (+24.7 %),
+5706 at 1.7 GHz (+31.0 %).
+Every chip has its own limit, and an M3000 v2 made calculation errors at 1.7 GHz without
+crashing. Test yours before flashing.
+See [docs/results.md](docs/results.md) for clock limits and benchmarks (encryption, hashing,
+memory).
 
 > [!WARNING]
 > Overclocking is outside the chip's specification and is done at your own risk.
@@ -30,7 +34,7 @@ byte-identical across each group below, so one set of files covers the whole gro
 
 | BL2 variant | Devices (`*-ubootmod` images only) | Official stock preloader sha256 | Tested |
 |---|---|---|---|
-| `cudy-ddr3` | WR3000H v1, WR3000S v1, WR3000E v1, TR3000 v1, M3000 v1/v2, M3000 v2 YT8821, WBR3000UAX v1 | `524f588d…ada472` | WR3000H v1 (BL2 1500, module 1500 & 1600) |
+| `cudy-ddr3` | WR3000H v1, WR3000S v1, WR3000E v1, TR3000 v1, M3000 v1/v2, M3000 v2 YT8821, WBR3000UAX v1 | `524f588d…ada472` | WR3000H v1 (up to 1700), M3000 v2 YT8821 (1700 fails, see results) |
 | `cudy-ddr4` | WR3000P v1 | `9be2b11c…5e5442` | **not tested on hardware** |
 
 Not for the stock Cudy layout (non-ubootmod) or other brands. The runtime module works on
@@ -40,7 +44,7 @@ refuses otherwise.
 ## Quick start
 
 Prebuilt files for OpenWrt 25.12.6 are on the
-[branch release (`oc-25.12.6-thermal-and-fixes`)](https://github.com/miercolesv/mt7981-cudy-overclock/releases/tag/oc-25.12.6-thermal-and-fixes).
+[`oc-25.12.6-thermal-and-fixes` release](https://github.com/miercolesv/mt7981-cudy-overclock/releases/tag/oc-25.12.6-thermal-and-fixes).
 
 ### 1. Find a stable clock with the runtime module
 
@@ -119,6 +123,9 @@ runtime/
   source/                  kernel module source (patched from upstream)
   build-module.sh          build the module against an SDK's kernel
   prebuilt/25.12.6/        mt7981_oc_hold.ko for kernel 6.12.112 (25.12.6)
+benchmarks/                benchmark scripts (run.sh, bench.sh, plot.py) and the raw numbers
+ladder/                    finds the highest working clock step by step, also from a flashed
+                           overclock; module for kernel 6.12.122 (25.12.7)
 ci/                        release automation (detect new OpenWrt release, build, verify)
 .github/workflows/         daily build workflow
 docs/                      flashing, runtime module, recovery, building, automation, results
@@ -141,7 +148,8 @@ nothing is published. See [docs/automation.md](docs/automation.md).
 
 * Runtime module: [Dystopian/openwrt-mt7981-overclock](https://github.com/Dystopian/openwrt-mt7981-overclock),
   a fork of [rison1337/wr3000s-openwrt-overclock](https://github.com/rison1337/wr3000s-openwrt-overclock)
-  (GPL-2.0-only). Patched (85/90 °C thermal guard, init locking fix).
+  (GPL-2.0-only). Patched in `runtime/` (85/90 °C thermal guard, init locking fix); `ladder/` has
+  a version with the original 70/74 °C guard that also starts from a flashed overclock.
 * PLL programming approach: [WuSiYu's OpenWrt One BL2 overclock guide](https://wusiyu.me/openwrt-one-mt7981-bl2-overclocking-compile-guide/)
   and the [hanwckf/bl-mt798x](https://github.com/hanwckf/bl-mt798x) /
   [Yuzhii0718/bl-mt798x-dhcpd](https://github.com/Yuzhii0718/bl-mt798x-dhcpd) projects
@@ -193,6 +201,6 @@ Everything used to research, build and verify this project.
 * `bl2/`: patches and scripts under BSD-3-Clause, the same license as TF-A
   (`LICENSES/BSD-3-Clause-TF-A.rst`). The prebuilt preloaders are TF-A builds that include
   MediaTek's prebuilt DRAM init object, as shipped by OpenWrt.
-* `runtime/`: GPL-2.0-only (`runtime/LICENSE`, `LICENSES/GPL-2.0-only.txt`).
+* `runtime/`, `ladder/`: GPL-2.0-only (`runtime/LICENSE`, `ladder/LICENSE`, `LICENSES/GPL-2.0-only.txt`).
 
 No warranty. Not affiliated with Cudy, MediaTek or OpenWrt.

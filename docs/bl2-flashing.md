@@ -41,7 +41,7 @@ scp -O root@192.168.1.1:/tmp/bl2-backup.bin .
 ## 2. Flash
 
 Download directly on the router from the
-[branch release](https://github.com/miercolesv/mt7981-cudy-overclock/releases/tag/oc-25.12.6-thermal-and-fixes)
+[25.12.6 release](https://github.com/miercolesv/mt7981-cudy-overclock/releases/tag/oc-25.12.6-thermal-and-fixes)
 (replace `cudy-ddr3` and `1600` with your variant and tested clock):
 
 ```sh

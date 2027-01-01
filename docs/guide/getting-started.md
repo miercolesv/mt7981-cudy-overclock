@@ -31,14 +31,14 @@ clock that's stable with the module behaves the same from boot.
 
 ## Get the files
 
-- The [branch release (`oc-25.12.6-thermal-and-fixes`)](https://github.com/miercolesv/mt7981-cudy-overclock/releases/tag/oc-25.12.6-thermal-and-fixes)
+- The [`oc-25.12.6-thermal-and-fixes` release](https://github.com/miercolesv/mt7981-cudy-overclock/releases/tag/oc-25.12.6-thermal-and-fixes)
   has the preloaders, the rebuilt 85/90 °C runtime module tarball, and `SHA256SUMS`
   for OpenWrt 25.12.6.
-- Or clone this branch; prebuilt files for 25.12.6 are in `bl2/prebuilt/25.12.6/`
+- Or clone the repository; prebuilt files for 25.12.6 are in `bl2/prebuilt/25.12.6/`
   and `runtime/prebuilt/25.12.6/`.
 
 ```sh
-git clone -b enhancements/thermal-and-fixes https://github.com/miercolesv/mt7981-cudy-overclock.git
+git clone https://github.com/miercolesv/mt7981-cudy-overclock.git
 cd mt7981-cudy-overclock
 ```
 

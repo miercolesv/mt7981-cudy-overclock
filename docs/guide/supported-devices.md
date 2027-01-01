@@ -6,7 +6,7 @@ group.
 
 | BL2 variant | Devices (`*-ubootmod` images only) | Tested |
 |---|---|---|
-| `cudy-ddr3` | WR3000H v1, WR3000S v1, WR3000E v1, TR3000 v1, M3000 v1/v2, M3000 v2 YT8821, WBR3000UAX v1 | WR3000H v1 (BL2 1500, module 1500 and 1600) |
+| `cudy-ddr3` | WR3000H v1, WR3000S v1, WR3000E v1, TR3000 v1, M3000 v1/v2, M3000 v2 YT8821, WBR3000UAX v1 | WR3000H v1 (up to 1700), M3000 v2 YT8821 (1700 fails, see [results](/results)) |
 | `cudy-ddr4` | WR3000P v1 | **not tested on hardware** |
 
 ## Official stock preloader hashes
